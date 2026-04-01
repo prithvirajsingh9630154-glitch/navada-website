@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navada Group</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,700;0,800;0,900;1,300;1,700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F2F0EA;
+      --cream-dark: #E8E5DC;
+      --black: #0A0A0A;
+      --black-mid: #1A1A1A;
+      --red: #CC1100;
+      --muted: #888880;
+      --rule: #D0CCC0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--black);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Crosshair cursor ── */
+    .cursor-h, .cursor-v {
+      position: fixed; pointer-events: none; z-index: 9999;
+      background: var(--black);
+      transition: opacity 0.2s;
+    }
+    .cursor-h { width: 20px; height: 1px; transform: translate(-50%, -50%); }
+    .cursor-v { width: 1px; height: 20px; transform: translate(-50%, -50%); }
+    .cursor-dot {
+      position: fixed; pointer-events: none; z-index: 9999;
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--red);
+      transform: translate(-50%, -50%);
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 64px;
+      height: 60px;
+      background: var(--cream);
+      border-bottom: 1px solid var(--rule);
+    }
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px; font-weight: 800;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--black); text-decoration: none;
+    }
+    .nav-center {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 10px; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .nav-right { display: flex; gap: 40px; list-style: none; }
+    .nav-right a {
+      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-right a:hover { color: var(--black); }
+
+    /* ── HERO ── */
+    .hero {
+      padding-top: 60px;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero-left {
+      border-right: 1px solid var(--rule);
+      padding: 80px 64px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-tag {
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+    .hero-display {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(100px, 14vw, 190px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--black);
+      opacity: 0;
+      animation: fadeIn 0.8s 0.2s forwards;
+    }
+    .hero-display .red { color: var(--red); }
+    .hero-bottom {
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .hero-companies-count {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 120px; font-weight: 900;
+      line-height: 1; color: var(--cream-dark);
+      letter-spacing: -0.04em;
+      user-select: none;
+    }
+    .hero-scroll {
+      font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .hero-scroll::after {
+      content: '';
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--rule), transparent);
+    }
+
+    .hero-right {
+      padding: 80px 64px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-index { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 48px; }
+    .hero-body {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+    }
+    .hero-body p {
+      font-size: 20px; font-weight: 300; line-height: 1.7;
+      color: var(--black-mid); max-width: 380px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.5s forwards;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 16px;
+      font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--black); text-decoration: none;
+      font-weight: 500;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.7s forwards;
+      transition: gap 0.3s;
+    }
+    .hero-cta:hover { gap: 24px; }
+    .hero-cta::after {
+      content: '';
+      width: 32px; height: 1px;
+      background: var(--black);
+      transition: width 0.3s;
+    }
+    .hero-cta:hover::after { width: 48px; }
+    .hero-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--rule);
+      border-top: 1px solid var(--rule);
+      margin-top: auto;
+    }
+    .stat-box {
+      background: var(--cream);
+      padding: 28px 0;
+    }
+    .stat-box:first-child { padding-right: 32px; }
+    .stat-box:last-child { padding-left: 32px; border-left: none; }
+    .stat-n {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 56px; font-weight: 900;
+      color: var(--black); line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .stat-n sup { font-size: 24px; color: var(--red); }
+    .stat-l {
+      font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--muted); margin-top: 6px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── COMPANIES TABLE ── */
+    .companies { padding: 0 64px; }
+
+    .section-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-label {
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section-label::before {
+      content: ''; display: block;
+      width: 8px; height: 8px;
+      background: var(--red);
+    }
+    .section-count {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 700;
+      color: var(--muted); letter-spacing: 0.1em;
+    }
+
+    .company-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 200px 180px 100px;
+      align-items: center;
+      padding: 0 0;
+      border-bottom: 1px solid var(--rule);
+      transition: background 0.15s;
+      cursor: none;
+      text-decoration: none;
+      color: inherit;
+    }
+    .company-row:hover { background: var(--black); }
+    .company-row:hover .co-num,
+    .company-row:hover .co-name,
+    .company-row:hover .co-sector,
+    .company-row:hover .co-desc,
+    .company-row:hover .co-arrow { color: var(--cream); }
+    .company-row:hover .co-name { color: #fff; }
+
+    .co-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700;
+      color: var(--muted); letter-spacing: 0.1em;
+      padding: 28px 0;
+      transition: color 0.15s;
+    }
+    .co-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 38px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: -0.01em;
+      color: var(--black);
+      transition: color 0.15s;
+      line-height: 1;
+      padding: 20px 0;
+    }
+    .co-sector {
+      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.15s;
+    }
+    .co-desc {
+      font-size: 12px; font-weight: 300; line-height: 1.6;
+      color: var(--muted);
+      transition: color 0.15s;
+    }
+    .co-arrow {
+      font-size: 18px; text-align: right;
+      color: var(--muted);
+      transition: color 0.15s, transform 0.2s;
+    }
+    .company-row:hover .co-arrow { transform: translateX(4px); }
+
+    /* Special row: K2Aqua highlight */
+    .company-row.featured .co-name { color: var(--red); }
+    .company-row.featured:hover .co-name { color: var(--cream-dark); }
+
+    /* ── MANIFESTO ── */
+    .manifesto {
+      padding: 120px 64px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .manifesto-label {
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 8px;
+      position: sticky; top: 80px;
+    }
+    .manifesto-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(40px, 6vw, 80px);
+      font-weight: 700; line-height: 1.05;
+      text-transform: uppercase; letter-spacing: -0.01em;
+      color: var(--black);
+    }
+    .manifesto-text em {
+      font-style: italic; color: var(--red);
+      font-weight: 300;
+    }
+    .manifesto-sub {
+      margin-top: 48px;
+      font-size: 15px; font-weight: 300; line-height: 1.9;
+      color: var(--muted); max-width: 560px;
+    }
+    .manifesto-sub strong { color: var(--black); font-weight: 500; }
+
+    /* ── PRINCIPLES GRID ── */
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--rule);
+    }
+    .principle {
+      padding: 60px 64px;
+      border-right: 1px solid var(--rule);
+    }
+    .principle:last-child { border-right: none; }
+    .pr-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 80px; font-weight: 900;
+      color: var(--cream-dark); line-height: 1;
+      letter-spacing: -0.04em; margin-bottom: 20px;
+    }
+    .pr-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 26px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.02em;
+      color: var(--black); margin-bottom: 12px;
+    }
+    .pr-body {
+      font-size: 13px; font-weight: 300; line-height: 1.8;
+      color: var(--muted);
+    }
+
+    /* ── SECTORS ── */
+    .sectors {
+      padding: 0 64px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .sectors-inner {
+      display: flex; flex-wrap: wrap;
+    }
+    .sector-tag {
+      padding: 20px 32px;
+      border-right: 1px solid var(--rule);
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted);
+      transition: all 0.2s;
+      cursor: none;
+    }
+    .sector-tag:hover {
+      background: var(--black); color: var(--cream);
+    }
+    .sector-tag:first-child { padding-left: 0; }
+
+    /* ── CONTACT STRIP ── */
+    .contact-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--rule);
+    }
+    .contact-block {
+      padding: 80px 64px;
+      border-right: 1px solid var(--rule);
+    }
+    .contact-block:last-child { border-right: none; }
+    .contact-block-label {
+      font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 32px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .contact-block-label::before {
+      content: ''; width: 16px; height: 1px; background: var(--red);
+    }
+    .contact-block h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 52px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: -0.02em;
+      color: var(--black); line-height: 1; margin-bottom: 24px;
+    }
+    .contact-block p {
+      font-size: 14px; font-weight: 300; line-height: 1.8;
+      color: var(--muted); max-width: 360px; margin-bottom: 36px;
+    }
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--black); text-decoration: none; font-weight: 500;
+      transition: gap 0.2s;
+    }
+    .contact-link:hover { gap: 20px; }
+    .contact-link::after {
+      content: ''; width: 24px; height: 1px;
+      background: var(--black); transition: width 0.2s;
+    }
+    .contact-link:hover::after { width: 40px; }
+    .location-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+      margin-top: 8px;
+    }
+    .location h5 {
+      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--black); font-weight: 700; margin-bottom: 8px;
+    }
+    .location p {
+      font-size: 12px; font-weight: 300; line-height: 1.8;
+      color: var(--muted); margin-bottom: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
+    .footer-col {
+      padding: 48px 64px 48px;
+      border-right: 1px solid var(--rule);
+    }
+    .footer-col:first-child { padding-left: 64px; }
+    .footer-col:last-child { border-right: none; }
+    .footer-col h5 {
+      font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 20px; font-weight: 400;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li {
+      font-size: 12px; font-weight: 300;
+      color: var(--black-mid); margin-bottom: 10px;
+      transition: color 0.2s; cursor: none;
+    }
+    .footer-col ul li:hover { color: var(--red); }
+    .footer-logo-col { }
+    .footer-big-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 52px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: -0.02em;
+      color: var(--black); line-height: 1;
+      margin-bottom: 12px;
+    }
+    .footer-tagline {
+      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 28px;
+    }
+    .footer-copy {
+      font-size: 10px; color: var(--muted); letter-spacing: 0.05em;
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      border-top: 1px solid var(--rule);
+      padding: 20px 64px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bottom-bar-left {
+      font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .bottom-bar-right {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .red-square {
+      width: 6px; height: 6px; background: var(--red);
+    }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.7s cubic-bezier(0.23,1,0.32,1), transform 0.7s cubic-bezier(0.23,1,0.32,1);
+    }
+    .reveal.on { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.08s; }
+    .reveal-d2 { transition-delay: 0.16s; }
+    .reveal-d3 { transition-delay: 0.24s; }
+    .reveal-d4 { transition-delay: 0.32s; }
+
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; }
+      .nav-center, .nav-right { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 60px 24px; border-right: none; }
+      .hero-right { padding: 32px 24px; }
+      .hero-display { font-size: 90px; }
+      .companies, .manifesto, .sectors, .contact-strip, .bottom-bar { padding-left: 24px; padding-right: 24px; }
+      .company-row { grid-template-columns: 48px 1fr 80px; }
+      .co-sector, .co-desc { display: none; }
+      .manifesto { grid-template-columns: 1fr; gap: 24px; }
+      .principles { grid-template-columns: 1fr; }
+      .principle { border-right: none; border-bottom: 1px solid var(--rule); padding: 40px 24px; }
+      footer { grid-template-columns: 1fr 1fr; }
+      .footer-col { padding: 36px 24px; }
+      .contact-strip { grid-template-columns: 1fr; }
+      .contact-block { border-right: none; border-bottom: 1px solid var(--rule); padding: 48px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-h" id="ch"></div>
+  <div class="cursor-v" id="cv"></div>
+  <div class="cursor-dot" id="cd"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">Navada Group</a>
+    <div class="nav-center">Est. Since Inception · Diversified Holdings</div>
+    <ul class="nav-right">
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#manifesto">Philosophy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">Navada Group · Parent Company</div>
+      <div class="hero-display">
+        NA<br>VA<span class="red">.</span><br>DA<span class="red">.</span>
+      </div>
+      <div class="hero-bottom">
+        <div class="hero-companies-count">8</div>
+        <div class="hero-scroll">Scroll</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-index">001 / Overview</div>
+      <div class="hero-body">
+        <p>A diversified holding company anchoring eight distinct industries. Each company an independent centre of excellence. One uncompromising standard of quality.</p>
+        <a href="#portfolio" class="hero-cta">View Portfolio</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-n">8<sup>×</sup></div>
+          <div class="stat-l">Sister Companies</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n">1</div>
+          <div class="stat-l">Unified Vision</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPANIES TABLE -->
+  <section class="companies" id="portfolio">
+    <div class="section-bar reveal">
+      <div class="section-label">Portfolio Companies</div>
+      <div class="section-count">008 Ventures</div>
+    </div>
+
+    <a class="company-row reveal" href="#">
+      <div class="co-num">01</div>
+      <div class="co-name">Navada Solar</div>
+      <div class="co-sector">Renewable Energy</div>
+      <div class="co-desc">Clean energy solutions engineered for efficiency and longevity.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row featured reveal reveal-d1" href="#">
+      <div class="co-num">02</div>
+      <div class="co-name">K2Aqua</div>
+      <div class="co-sector">Water Solutions</div>
+      <div class="co-desc">Advanced water treatment and distribution management systems.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row reveal reveal-d2" href="#">
+      <div class="co-num">03</div>
+      <div class="co-name">Navada Furniture</div>
+      <div class="co-sector">Artisan Interiors</div>
+      <div class="co-desc">Timeless design married to meticulous craftsmanship.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row reveal reveal-d3" href="#">
+      <div class="co-num">04</div>
+      <div class="co-name">Navada Steel</div>
+      <div class="co-sector">Metal Fabrication</div>
+      <div class="co-desc">Precision stainless steel delivering structural integrity and flawless finish.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row reveal" href="#">
+      <div class="co-num">05</div>
+      <div class="co-name">Navada Aluminium</div>
+      <div class="co-sector">Light Engineering</div>
+      <div class="co-desc">Custom extrusions built for strength, precision, and refined form.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row reveal reveal-d1" href="#">
+      <div class="co-num">06</div>
+      <div class="co-name">Arch & Interior</div>
+      <div class="co-sector">Design & Architecture</div>
+      <div class="co-desc">Environments that inspire — from grand visions to intimate spaces.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row reveal reveal-d2" href="#">
+      <div class="co-num">07</div>
+      <div class="co-name">Navada Vehicles</div>
+      <div class="co-sector">Custom Mobility</div>
+      <div class="co-desc">Purpose-built vehicles engineered to exacting bespoke specifications.</div>
+      <div class="co-arrow">→</div>
+    </a>
+    <a class="company-row reveal reveal-d3" href="#">
+      <div class="co-num">08</div>
+      <div class="co-name">Navada Realty</div>
+      <div class="co-sector">Real Estate</div>
+      <div class="co-desc">Premium properties developed for value, location, and lasting legacy.</div>
+      <div class="co-arrow">→</div>
+    </a>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto" id="manifesto">
+    <div class="manifesto-label reveal">002 / Philosophy</div>
+    <div>
+      <div class="manifesto-text reveal">
+        We do not<br>build companies.<br>We build<br><em>civilisations.</em>
+      </div>
+      <div class="manifesto-sub reveal reveal-d2">
+        At Navada, each venture is guided by a singular conviction: that <strong>quality endures</strong>, innovation transforms, and purpose elevates everything it touches. From the energy we harness to the spaces we design — every endeavour carries the Navada promise of <strong>excellence without compromise.</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <div class="principles">
+    <div class="principle reveal">
+      <div class="pr-num">01</div>
+      <div class="pr-title">Quality First</div>
+      <div class="pr-body">Every product, every structure, every solution we deliver is held to the same uncompromising standard. Mediocrity is not an option within the Navada ecosystem.</div>
+    </div>
+    <div class="principle reveal reveal-d2">
+      <div class="pr-num">02</div>
+      <div class="pr-title">Integrated Vision</div>
+      <div class="pr-body">Eight companies, one philosophy. Our sister companies collaborate, cross-pollinate, and reinforce each other — creating a whole far greater than the sum of its parts.</div>
+    </div>
+    <div class="principle reveal reveal-d3">
+      <div class="pr-num">03</div>
+      <div class="pr-title">Built to Last</div>
+      <div class="pr-body">We build for generations, not quarters. Every business we operate and every asset we create is designed with longevity, sustainability, and legacy at its core.</div>
+    </div>
+  </div>
+
+  <!-- SECTORS -->
+  <div class="sectors">
+    <div class="section-bar reveal">
+      <div class="section-label">Industries We Lead</div>
+    </div>
+    <div class="sectors-inner reveal">
+      <div class="sector-tag">Renewable Energy</div>
+      <div class="sector-tag">Water & Utilities</div>
+      <div class="sector-tag">Interior Design</div>
+      <div class="sector-tag">Metal Fabrication</div>
+      <div class="sector-tag">Architecture</div>
+      <div class="sector-tag">Automotive</div>
+      <div class="sector-tag">Property & Realty</div>
+      <div class="sector-tag">Sustainability</div>
+      <div class="sector-tag">Manufacturing</div>
+      <div class="sector-tag">Infrastructure</div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="contact-strip" id="contact">
+    <div class="contact-block reveal">
+      <div class="contact-block-label">003 / Get in Touch</div>
+      <h3>Work<br>With Us.</h3>
+      <p>Whether you are a potential partner, investor, client, or candidate — the Navada Group welcomes conversations that matter.</p>
+      <a class="contact-link" href="#">Send an Enquiry</a>
+    </div>
+    <div class="contact-block reveal reveal-d2">
+      <div class="contact-block-label">004 / Locations</div>
+      <div class="location-grid">
+        <div class="location">
+          <h5>Headquarters</h5>
+          <p>Navada Group<br>Corporate Centre<br>India</p>
+        </div>
+        <div class="location">
+          <h5>Navada Solar</h5>
+          <p>Energy Division<br>Operations Hub</p>
+        </div>
+        <div class="location">
+          <h5>K2Aqua</h5>
+          <p>Water Solutions<br>Regional Office</p>
+        </div>
+        <div class="location">
+          <h5>Navada Realty</h5>
+          <p>Property Division<br>Site Office</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-col footer-logo-col">
+      <div class="footer-big-logo">Navada<br>Group</div>
+      <div class="footer-tagline">A Constellation of Excellence</div>
+      <div class="footer-copy">© 2025 Navada Group.<br>All Rights Reserved.</div>
+    </div>
+    <div class="footer-col">
+      <h5>Portfolio</h5>
+      <ul>
+        <li>Navada Solar</li>
+        <li>K2Aqua</li>
+        <li>Navada Furniture</li>
+        <li>Navada Steel</li>
+        <li>Navada Aluminium</li>
+        <li>Arch & Interior</li>
+        <li>Navada Vehicles</li>
+        <li>Navada Realty</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Group</h5>
+      <ul>
+        <li>About Navada</li>
+        <li>Leadership</li>
+        <li>Sustainability</li>
+        <li>Investor Relations</li>
+        <li>Press & Media</li>
+        <li>Careers</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Connect</h5>
+      <ul>
+        <li>Contact Us</li>
+        <li>Partnership Enquiry</li>
+        <li>LinkedIn</li>
+        <li>Privacy Policy</li>
+        <li>Legal</li>
+      </ul>
+    </div>
+  </footer>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-left">Navada Group · Parent Company of Eight</div>
+    <div class="bottom-bar-right"><div class="red-square"></div> Built with purpose</div>
+  </div>
+
+  <script>
+    // Crosshair cursor
+    const ch = document.getElementById('ch');
+    const cv = document.getElementById('cv');
+    const cd = document.getElementById('cd');
+    document.addEventListener('mousemove', e => {
+      ch.style.left = e.clientX + 'px';
+      ch.style.top = e.clientY + 'px';
+      cv.style.left = e.clientX + 'px';
+      cv.style.top = e.clientY + 'px';
+      cd.style.left = e.clientX + 'px';
+      cd.style.top = e.clientY + 'px';
+    });
+
+    // Scroll reveal
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>
